@@ -9,6 +9,7 @@ Gallery images for my Upwork Project Catalog listings. Every number and name in 
 | 3_price_sheet.jpg | Wholesale price sheet with margin at every level |
 | 4_menu_costing.jpg | Restaurant menu costing and food cost % |
 | 5_n8n_automation.jpg | n8n workflow that logs orders to Google Sheets and alerts Slack on big ones |
+| 6_invoice_reminders.jpg | n8n workflow that sends invoice reminders at 7, 14 and 30 days and flags holds |
 
 How I check them: each image is rendered from a working sample sheet, and the sheet's totals were recalculated and compared before the image was made.
 Where they can break: they are pictures, so they go stale if the sample sheets change. Re-render them from the sheets when that happens.
