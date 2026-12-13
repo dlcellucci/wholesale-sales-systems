@@ -16,16 +16,16 @@ I run sales for a craft cannabis brand in Maine. Every tool here started as some
 
 One working tool a week, built for my own wholesale brand first, then shared here with sample data.
 
-| Week | Shipped | Where |
+| Date | Shipped | Where |
 |---|---|---|
-| 2 | Reorder Radar: who's due, overdue or going cold, ranked by order size | [reorder-radar](https://github.com/dlcellucci/reorder-radar) |
-| 3 | Reorder Cart: a suggested order per store, with an alarm if the data looks wrong | [reorder-radar](https://github.com/dlcellucci/reorder-radar) |
-| 4 | Daily order, buyer and inventory pull into a shared sheet (n8n) | `workflows/` |
-| 4 | A/R check: weekly receivables report to a call list | `tools/ar-aging/` |
-| 4 | CSV import for producers not on a wholesale platform | `tools/csv-import/` |
-| 4 | Cultivation Desk: grow calendar, task engine, morning Slack bot | `cultivation-desk/` |
-| 5–6 | Sales Desk call kit and pitch, retailer newsletter, team task desk | private (runs the business) |
-| 7 | Monthly sales: platform + cash wholesale, month by month, against the yearly goal | `tools/monthly-sales/` |
+| Nov 3 | Reorder Radar: who's due, overdue or going cold, ranked by order size | [reorder-radar](https://github.com/dlcellucci/reorder-radar) |
+| Nov 14 | Reorder Cart: a suggested order per store, with an alarm if the data looks wrong | [reorder-radar](https://github.com/dlcellucci/reorder-radar) |
+| Nov 19 | Daily order, buyer and inventory pull into a shared sheet (n8n) | `workflows/` |
+| Nov 20 | A/R check: weekly receivables report to a call list | `tools/ar-aging/` |
+| Nov 21 | CSV import for producers not on a wholesale platform | `tools/csv-import/` |
+| Nov 21 | Cultivation Desk: grow calendar, task engine, morning Slack bot | `cultivation-desk/` |
+| Nov–Dec | Sales Desk call kit and pitch, retailer newsletter, team task desk | private (runs the business) |
+| Dec 13 | Monthly sales: platform + cash wholesale, month by month, against the yearly goal | `tools/monthly-sales/` |
 
 ## How I check the output
 
