@@ -112,7 +112,7 @@
         },
         "responseMode": "onReceived",
         "options": {
-          "path": "izi-trim",
+          "path": "trim-run-log",
           "buttonLabel": "Log it",
           "appendAttribution": false,
           "respondWithOptions": {
