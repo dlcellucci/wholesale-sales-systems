@@ -10,6 +10,7 @@ I run sales for a craft cannabis brand in Maine. Every tool here started as some
 - **Sales Desk.** A one-page tool for sales calls. It shows who's due to reorder, what's on hand, and builds a menu to text a buyer.
 - **Retailer newsletter.** Sends to buyer emails, skips anyone who opted out, and only shows potency from a passing lab test.
 - **Cultivation Desk.** A shared grow calendar for every room, with a locked cycle plan, label rates for IPM, planned vs. actual labor, and a morning Slack bot that sends each person their tasks and logs their replies. See `cultivation-desk/`.
+- **Trim run log.** A shift form for the trim machine that logs pounds per hour against a target and flags bad entries and skipped cleanings. See `workflows/trim-run-log.json`.
 - **A/R check.** Turns the weekly accounts receivable report into a call list of who owes money and who to hold.
 
 ## Build log

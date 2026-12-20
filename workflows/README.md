@@ -16,3 +16,21 @@ Where it can break:
 - The platform changes a field name. The column comes back blank instead of erroring.
 
 To use it: import into n8n, then set your own API credential (read-only token) and Google Sheets credential, and replace `YOUR_GOOGLE_SHEET_ID`.
+
+## trim-run-log.json
+
+A 30-second form the trim machine operator fills out at the end of every shift: hours on the machine, pounds in, finished flower out, trim out, and whether the machine got cleaned. It adds a row to a Google Sheet and sends the owner a one-line Slack message. Before this, nobody had a number for what a good shift looked like. The target is 45 lb of finished flower per 8-hour shift (5.6 lb/hr), set at 75% of what the owner ran himself on a test day.
+
+How it checks itself:
+- Works out pounds per hour and marks every shift hit or missed against the 45 lb target.
+- Flags hours that can't be right (0 or more than 14), flower + trim that adds up to more than what went in, and any shift where the machine wasn't cleaned.
+- The Slack message starts with a warning sign whenever a flag is set, so a bad entry gets seen the same day.
+
+Where it can break:
+- Someone skips the form. There's no row, so the shift is invisible. Count rows per day against who worked.
+- A typo in pounds (450 instead of 45) passes if hours are normal. The rate looks huge. Sort the sheet by lb/hr now and then.
+- Trim pounds are entered by hand, so they're only as good as the scale.
+
+See `sample-data/trim-runs-sample.csv` for what the sheet looks like, including a shift that trips every flag.
+
+To use it: import into n8n, set your own Google Sheets and Slack credentials, replace `YOUR_GOOGLE_SHEET_ID` and `YOUR_SLACK_USER_ID`, and edit the operator names in the form.

@@ -1,0 +1,245 @@
+{
+  "name": "Trim run log",
+  "nodes": [
+    {
+      "id": "3d0593df-e2a9-4ea3-9113-f76f7d4417bb",
+      "name": "Trim run form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "authentication": "none",
+        "formTitle": "Trim Run Log",
+        "formDescription": "Fill this out at the end of every shift on the trim machine. Takes 30 seconds.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Your name",
+              "fieldName": "name",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Operator 1"
+                  },
+                  {
+                    "option": "Operator 2"
+                  },
+                  {
+                    "option": "Operator 3"
+                  },
+                  {
+                    "option": "Other (write in notes)"
+                  }
+                ]
+              },
+              "fieldType": "dropdown",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Batch",
+              "fieldName": "batch",
+              "fieldType": "text",
+              "placeholder": "e.g. B12 or Outdoor",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Strain",
+              "fieldName": "strain",
+              "fieldType": "text",
+              "placeholder": "e.g. Sample Strain A"
+            },
+            {
+              "fieldLabel": "Hours on the machine today",
+              "fieldName": "hours",
+              "fieldType": "number",
+              "placeholder": "e.g. 8",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Pounds that went into the machine",
+              "fieldName": "lbin",
+              "fieldType": "number",
+              "placeholder": "e.g. 80"
+            },
+            {
+              "fieldLabel": "Finished flower out (lb)",
+              "fieldName": "flower",
+              "fieldType": "number",
+              "placeholder": "e.g. 45",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Trim out (lb)",
+              "fieldName": "trim",
+              "fieldType": "number",
+              "placeholder": "e.g. 20",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Did you clean the machine?",
+              "fieldName": "cleaned",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Full clean"
+                  },
+                  {
+                    "option": "Quick clean / wipe down"
+                  },
+                  {
+                    "option": "Not cleaned"
+                  }
+                ]
+              },
+              "fieldType": "dropdown",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Date cleaned",
+              "fieldName": "cleaned_date",
+              "fieldType": "date"
+            },
+            {
+              "fieldLabel": "Notes",
+              "fieldName": "notes",
+              "fieldType": "textarea",
+              "placeholder": "Machine issues, wet material, anything weird"
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "path": "izi-trim",
+          "buttonLabel": "Log it",
+          "appendAttribution": false,
+          "respondWithOptions": {
+            "values": {
+              "respondWith": "text",
+              "formSubmittedText": "Logged. Thanks!"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "51f89e62-4b13-4f25-988d-4915a73a9e34",
+      "name": "Check run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Target: 45 lb finished flower per 8-hr shift = 5.625 lb/hr (75% of the owner's own 7.5 lb/hr test run).\nconst f = $input.first().json;\nconst now = $now.setZone('America/New_York');\nconst num = v => { const n = parseFloat(String(v ?? '').replace(/[^0-9.]/g, '')); return isNaN(n) ? null : n; };\nconst hours = num(f.hours), lbin = num(f.lbin), flower = num(f.flower), trim = num(f.trim);\nconst TARGET_PER_HR = 45 / 8;\nconst rate = hours && flower !== null ? Math.round((flower / hours) * 100) / 100 : null;\nconst hit = rate === null ? '' : (rate >= TARGET_PER_HR ? 'Yes' : 'No');\nconst cleaned = f.cleaned || '';\nconst didClean = cleaned && !cleaned.startsWith('Not');\nconst cleanedDate = String(f.cleaned_date || '').slice(0, 10) || (didClean ? now.toISODate() : '');\nconst flags = [];\nif (rate !== null && rate < TARGET_PER_HR) flags.push('under target: ' + rate + ' lb/hr vs 5.6');\nif (hours !== null && (hours <= 0 || hours > 14)) flags.push('hours look wrong (' + hours + ')');\nif (lbin !== null && flower !== null && trim !== null && flower + trim > lbin) flags.push('flower + trim is more than what went in');\nif (cleaned.startsWith('Not')) flags.push('machine not cleaned');\nconst row = { Timestamp: now.toFormat('yyyy-MM-dd HH:mm'), Date: now.toISODate(), Operator: f.name, Batch: f.batch || '', Strain: f.strain || '', Hours: hours ?? '', 'Lb in': lbin ?? '', 'Flower out lb': flower ?? '', 'Trim out lb': trim ?? '', 'Flower lb per hr': rate ?? '', 'Hit 45 lb': hit, Flags: flags.join('; '), Notes: f.notes || '', Cleaned: cleaned, 'Date cleaned': cleanedDate };\nlet text = (flags.length ? ':warning: ' : ':white_check_mark: ') + '*Trim run* by ' + f.name + ' | ' + (f.batch || '') + (f.strain ? ' ' + f.strain : '') + ' | ' + (hours ?? '?') + ' hrs | flower ' + (flower ?? '?') + ' lb | trim ' + (trim ?? '?') + ' lb | ' + (rate ?? '?') + ' lb/hr | ' + (cleaned || 'cleaning not answered') + (didClean ? ' ' + cleanedDate : '');\nif (flags.length) text += '\\n*Check:* ' + flags.join(', ');\nif (f.notes) text += '\\n> ' + String(f.notes).slice(0, 300);\nreturn [{ json: { ...row, slackText: text } }];"
+      }
+    },
+    {
+      "id": "c41515ba-0162-4710-9119-9b0ae9bf6871",
+      "name": "Add row to Runs",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Runs"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED",
+          "handlingExtraData": "ignoreIt"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SET_YOUR_OWN",
+          "name": "Your googleSheetsOAuth2Api"
+        }
+      }
+    },
+    {
+      "id": "a0bcb2e2-7302-47be-b2c3-d8ad7b6ced08",
+      "name": "DM owner",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://slack.com/api/chat.postMessage",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ channel: 'YOUR_SLACK_USER_ID', text: $('Check run').first().json.slackText, unfurl_links: false }) }}"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "slackApi": {
+          "id": "SET_YOUR_OWN",
+          "name": "Your slackApi"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Trim run form": {
+      "main": [
+        [
+          {
+            "node": "Check run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check run": {
+      "main": [
+        [
+          {
+            "node": "Add row to Runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add row to Runs": {
+      "main": [
+        [
+          {
+            "node": "DM owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
